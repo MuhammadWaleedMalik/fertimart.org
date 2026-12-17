@@ -31,7 +31,7 @@ export default function ContactPage() {
                 <ContactItem 
                   icon={<FaEnvelope />} 
                   title="Email Us" 
-                  content="fertimart@info.com" 
+                  content="contact@fertimart.invalid" 
                   sub="Support within 24h"
                 />
                 <ContactItem 

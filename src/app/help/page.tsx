@@ -47,7 +47,7 @@ export default function HelpPage() {
             <ContactCard 
               icon={<FaEnvelope />} 
               title="Email Us" 
-              value="fertimart@info.com" 
+              value="contact@fertimart.invalid" 
               sub="We'll reply within 24h"
             />
             <ContactCard 
