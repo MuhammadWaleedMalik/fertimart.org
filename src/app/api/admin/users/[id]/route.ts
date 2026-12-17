@@ -6,7 +6,7 @@ import { User } from "@/models/User";
 
 const JWT_SECRET = process.env.JWT_SECRET || "fallback_secret_key_please_change";
 
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get("token")?.value;
