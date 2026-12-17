@@ -1,8 +1,30 @@
 "use client";
 
-import { FaCreditCard, FaTruck, FaLock } from "react-icons/fa";
+import { useState } from "react";
 
 export default function CheckoutPage() {
+  const [delivery, setDelivery] = useState("standard");
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function submitDemoOrder() {
+    setPending(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/demo-orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ delivery }),
+      });
+      const result = await response.json();
+      setMessage(result.message);
+    } catch {
+      setMessage("Could not save the demo order. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
     <div className="bg-white pt-48 pb-24 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -13,20 +35,9 @@ export default function CheckoutPage() {
             <h1 className="text-5xl font-black text-gray-900 mb-12 tracking-tighter uppercase">Checkout</h1>
             
             <div className="space-y-16">
-              {/* Step 1: Shipping */}
               <section>
-                <div className="flex items-center space-x-4 mb-8">
-                  <div className="bg-[#1a1a2e] text-white w-10 h-10 rounded-full flex items-center justify-center font-bold">1</div>
-                  <h2 className="text-2xl font-black uppercase">Shipping Details</h2>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <input type="text" placeholder="First Name" className="w-full bg-gray-50 border-none rounded-2xl p-5" />
-                  <input type="text" placeholder="Last Name" className="w-full bg-gray-50 border-none rounded-2xl p-5" />
-                  <input type="text" placeholder="Farm Name (Optional)" className="w-full bg-gray-50 border-none rounded-2xl p-5 md:col-span-2" />
-                  <input type="text" placeholder="Address" className="w-full bg-gray-50 border-none rounded-2xl p-5 md:col-span-2" />
-                  <input type="text" placeholder="City" className="w-full bg-gray-50 border-none rounded-2xl p-5" />
-                  <input type="text" placeholder="Postcode" className="w-full bg-gray-50 border-none rounded-2xl p-5" />
-                </div>
+                <h2 className="text-2xl font-black uppercase">Demo checkout</h2>
+                <p className="mt-3 text-gray-600">Choose a delivery option to try placing an order. No payment will be charged.</p>
               </section>
 
               {/* Step 2: Delivery Method */}
@@ -37,7 +48,7 @@ export default function CheckoutPage() {
                 </div>
                 <div className="space-y-4">
                    <label className="flex items-center p-6 bg-gray-50 rounded-2xl border-2 border-[#6db341] cursor-pointer">
-                      <input type="radio" name="delivery" checked className="w-5 h-5 text-[#6db341]" />
+                      <input type="radio" name="delivery" checked={delivery === "standard"} onChange={() => setDelivery("standard")} className="w-5 h-5 text-[#6db341]" />
                       <div className="ml-6">
                         <p className="font-black text-gray-900">Standard Farm Delivery</p>
                         <p className="text-sm text-gray-500 font-medium">3-5 Business Days - Free for orders over $500</p>
@@ -45,7 +56,7 @@ export default function CheckoutPage() {
                       <span className="ml-auto font-black text-[#363795]">$0.00</span>
                    </label>
                    <label className="flex items-center p-6 bg-white rounded-2xl border-2 border-gray-100 cursor-pointer hover:border-gray-200">
-                      <input type="radio" name="delivery" className="w-5 h-5 text-[#6db341]" />
+                      <input type="radio" name="delivery" checked={delivery === "express"} onChange={() => setDelivery("express")} className="w-5 h-5 text-[#6db341]" />
                       <div className="ml-6">
                         <p className="font-bold text-gray-900">Express Rural Delivery</p>
                         <p className="text-sm text-gray-500 font-medium">1-2 Business Days</p>
@@ -55,27 +66,7 @@ export default function CheckoutPage() {
                 </div>
               </section>
 
-              {/* Step 3: Payment */}
-              <section>
-                <div className="flex items-center space-x-4 mb-8">
-                  <div className="bg-[#1a1a2e] text-white w-10 h-10 rounded-full flex items-center justify-center font-bold">3</div>
-                  <h2 className="text-2xl font-black uppercase">Payment</h2>
-                </div>
-                <div className="bg-gray-50 p-10 rounded-[3rem] border border-gray-100">
-                   <div className="flex items-center justify-center space-x-12 mb-10 grayscale opacity-40">
-                      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png" className="h-6" alt="Visa" />
-                      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png" className="h-10" alt="Mastercard" />
-                      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/1200px-PayPal.svg.png" className="h-8" alt="Paypal" />
-                   </div>
-                   <div className="space-y-6">
-                      <input type="text" placeholder="Card Number" className="w-full bg-white border-none rounded-2xl p-5" />
-                      <div className="grid grid-cols-2 gap-6">
-                        <input type="text" placeholder="MM/YY" className="w-full bg-white border-none rounded-2xl p-5" />
-                        <input type="text" placeholder="CVV" className="w-full bg-white border-none rounded-2xl p-5" />
-                      </div>
-                   </div>
-                </div>
-              </section>
+
             </div>
           </div>
 
@@ -102,14 +93,11 @@ export default function CheckoutPage() {
                  </div>
                </div>
                
-               <button className="w-full bg-[#6db341] text-white py-6 rounded-[2rem] text-xl font-bold shadow-xl hover:bg-white hover:text-[#1a1a2e] transition-all mb-8">
-                 Pay & Place Order
+               <button type="button" onClick={submitDemoOrder} disabled={pending} className="w-full bg-[#6db341] text-white py-6 rounded-[2rem] text-xl font-bold shadow-xl hover:bg-white hover:text-[#1a1a2e] transition-all mb-8">
+                 {pending ? "Saving…" : "Place demo order"}
                </button>
                
-               <div className="flex items-center justify-center space-x-3 text-xs font-bold uppercase tracking-[0.2em] opacity-40">
-                 <FaLock />
-                 <span>Secure Checkout System</span>
-               </div>
+               <p role="status" className="text-center text-sm">{message}</p>
             </div>
           </div>
 
